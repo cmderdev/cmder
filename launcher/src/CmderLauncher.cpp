@@ -9,6 +9,7 @@
 
 #include <regex>
 #include <iostream>
+#include <algorithm>
 
 #pragma comment(lib, "Shlwapi.lib")
 #pragma comment(lib, "comctl32.lib")
@@ -170,6 +171,68 @@ void MigrateLegacyConfigFile(const wchar_t * configDir, const wchar_t * legacyNa
 		// MoveFile does not overwrite currentPath, preserving a file already migrated by the user.
 		MoveFile(legacyPath, currentPath);
 	}
+}
+
+std::wstring GetEnvironmentString(const wchar_t* name)
+{
+	const DWORD size = GetEnvironmentVariable(name, NULL, 0);
+	if (size == 0)
+	{
+		return L"";
+	}
+	std::wstring value(size, L'\0');
+	const DWORD length = GetEnvironmentVariable(name, &value[0], size);
+	if (length >= size)
+	{
+		ShowErrorAndExit(ERROR_INSUFFICIENT_BUFFER, __WFUNCTION__, __LINE__);
+	}
+	value.resize(length);
+	return value;
+}
+
+std::wstring NormalizePathEntry(std::wstring entry)
+{
+	const size_t first = entry.find_first_not_of(L" \t\"");
+	if (first == std::wstring::npos)
+	{
+		return L"";
+	}
+	entry = entry.substr(first, entry.find_last_not_of(L" \t\"") - first + 1);
+	std::replace(entry.begin(), entry.end(), L'/', L'\\');
+	while (!entry.empty() && entry.back() == L'\\')
+	{
+		entry.pop_back();
+	}
+	return entry;
+}
+
+std::wstring BuildCmderPath(const std::wstring& root, const std::wstring& previousRoot, const std::wstring& path)
+{
+	std::wstring result = root;
+	const std::wstring selected = NormalizePathEntry(root);
+	const std::wstring previous = NormalizePathEntry(previousRoot);
+	if (path.empty())
+	{
+		return result;
+	}
+	size_t start = 0;
+	while (true)
+	{
+		const size_t end = path.find(L';', start);
+		const std::wstring entry = path.substr(start, end == std::wstring::npos ? end : end - start);
+		const std::wstring directory = NormalizePathEntry(entry);
+		if (!streqi(directory.c_str(), selected.c_str()) &&
+			(previous.empty() || !streqi(directory.c_str(), previous.c_str())))
+		{
+			result += L";" + entry;
+		}
+		if (end == std::wstring::npos)
+		{
+			break;
+		}
+		start = end + 1;
+	}
+	return result;
 }
 
 typedef struct _option
@@ -700,7 +763,11 @@ void StartCmder(std::wstring  path = L"", bool is_single_mode = false, std::wstr
 		}
 	}
 
-	SetEnvironmentVariable(L"CMDER_ROOT", exeDir);
+	const std::wstring launcherPath = BuildCmderPath(exeDir, GetEnvironmentString(L"CMDER_ROOT"), GetEnvironmentString(L"PATH"));
+	if (!SetEnvironmentVariable(L"CMDER_ROOT", exeDir) || !SetEnvironmentVariable(L"PATH", launcherPath.c_str()))
+	{
+		ShowErrorAndExit(GetLastError(), __WFUNCTION__, __LINE__);
+	}
 	if (wcscmp(userConfigDirPath, configDirPath) != 0)
 	{
 		SetEnvironmentVariable(L"CMDER_USER_CONFIG", userConfigDirPath);

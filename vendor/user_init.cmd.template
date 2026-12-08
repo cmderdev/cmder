@@ -116,8 +116,6 @@ goto :SKIP_CLINK
     )
   )
 
-  set "path=%path%;%CMDER_ROOT%"
-
   call "%user_aliases%"
 
   :: Drop *.bat and *.cmd files into "%CMDER_ROOT%\config\profile.d"

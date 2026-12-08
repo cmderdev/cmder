@@ -142,6 +142,18 @@ static void ExpectControlledExit(F action)
     throw std::runtime_error("Launcher accepted an invalid path");
 }
 
+static void TestCmderPath()
+{
+    Check(BuildCmderPath(L"C:\\New Cmder", L"C:\\Old Cmder",
+        L"C:\\Tools;\"c:/new cmder/\"; C:\\OLD CMDER\\ ;C:\\Other;;") ==
+        L"C:\\New Cmder;C:\\Tools;C:\\Other;;",
+        "Launcher PATH did not replace normalized Cmder roots or preserve other entries");
+    Check(BuildCmderPath(L"C:\\Cmder", L"", L";C:\\Tools;") ==
+        L"C:\\Cmder;;C:\\Tools;", "Launcher PATH lost empty entries");
+    Check(BuildCmderPath(L"C:\\Cmder", L"C:\\Old", L"") == L"C:\\Cmder",
+        "Launcher did not initialize an empty PATH");
+}
+
 static void TestPathBounds()
 {
     wchar_t path[MAX_PATH] = {};
@@ -526,6 +538,7 @@ static void TestArgumentParsing()
 int wmain()
 {
     try {
+        TestCmderPath();
         TestPathBounds();
         TestPathEnvironmentExpansion();
         TestLegacyConfigurationMigration();

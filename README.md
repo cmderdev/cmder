@@ -299,6 +299,12 @@ To start the vendored SSH agent simply call `start-ssh-agent`, which is in the `
 
 If you want to run SSH agent on startup, include the line `@call "%GIT_INSTALL_ROOT%/cmd/start-ssh-agent.cmd"` in `%CMDER_ROOT%/config/user_profile.cmd` (usually just uncomment it).
 
+### Cmder installation selection
+
+The EXE launcher derives `CMDER_ROOT` from its executable directory. The command-script launchers derive it from their own installation paths. Before launching a terminal or shell, they put that root first on the inherited PATH and remove duplicate selected-root entries and entries matching the inherited `CMDER_ROOT`. Other PATH entries retain their order.
+
+Shell initialization does not add the root directory itself. It still configures Git and prepends Cmder/user bin directories normally, so the root need not remain the first entry after shell initialization. Existing user-owned cached startup files are not rewritten; regenerate a cache manually if it still appends the root.
+
 ### Vendored Git
 
 Cmder is by default shipped with a vendored Git installation.  On each instance of launching Cmder, an attempt is made to locate any other user provided Git binaries. Upon finding a `git.exe` binary, Cmder further compares its version against the vendored one _by executing_ it. The vendored `git.exe` binary is _only_ used when it is more recent than the user-installed one.

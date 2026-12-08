@@ -426,10 +426,6 @@ if defined CMDER_USER_BIN (
   %print_debug% init.cmd "END - user_bin(prepend): Env Var - PATH=!path!"
 )
 
-%print_debug% init.cmd "START - cmder_root(append): Env Var - PATH=%path%"
-set "path=%path%;%CMDER_ROOT%"
-%print_debug% init.cmd "END - cmder_root(append): Env Var - PATH=%path%"
-
 :: Drop *.bat and *.cmd files into "%CMDER_ROOT%\config\profile.d"
 :: to run them at startup.
 %lib_profile% run_profile_d "%CMDER_ROOT%\config\profile.d"
