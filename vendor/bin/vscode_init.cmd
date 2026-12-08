@@ -1,12 +1,7 @@
 @echo off
 
-rem Find root dir
-
-if not defined CMDER_ROOT (
-    for /f "delims=" %%i in ("%~dp0\..\..") do (
-        set "cmder_root=%%~fi"
-    )
-)
+call "%~dp0..\lib\lib_cmder.cmd" "%~dp0..\.."
+if errorlevel 1 exit /b 1
 
 if defined cmder_user_bin (
     set CMDER_VSCODE_INIT_ARGS=%cmder_user_bin%\vscode_init_args.cmd

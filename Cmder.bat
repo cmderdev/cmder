@@ -1,6 +1,7 @@
 @echo off
 
-SET CMDER_ROOT=%~dp0
+call "%~dp0vendor\lib\lib_cmder.cmd" "%~dp0."
+if errorlevel 1 exit /b 1
 
 set CMDER_TERMINAL=conemu
 if exist "%CMDER_ROOT%\vendor\windows-terminal\windowsterminal.exe" (
@@ -14,9 +15,6 @@ if /I "%~1" == "conemu" (
   SET CMDER_TERMINAL=windows-terminal
   shift
 )
-
-:: Remove Trailing '\'
-if "%CMDER_ROOT:~-1%" == "\" SET CMDER_ROOT=%CMDER_ROOT:~0,-1%
 
 if not exist "%CMDER_ROOT%\config" md "%CMDER_ROOT%\config" 2>nul
 

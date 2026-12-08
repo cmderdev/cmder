@@ -57,6 +57,8 @@ The Cmder's user interface is also designed to be more eye pleasing, and you can
 
 | Argument                  | Description                                                                              |
 | ------------------------- | -----------------------------------------------------------------------                  |
+| `conemu`                  | Force the bundled ConEmu terminal when it is the first argument.                        |
+| `windows-terminal`        | Force the bundled Windows Terminal when it is the first argument.                       |
 | `/C [user_root_path]`     | Individual user Cmder root folder.  Example: `%userprofile%\cmder_config`                |
 | `/M`                      | Use `conemu-%computername%.xml` for ConEmu settings storage instead of `user_conemu.xml` |
 | `/REGISTER [ALL, USER]`   | Register a Windows Shell Menu shortcut.                                                  |
@@ -65,6 +67,29 @@ The Cmder's user interface is also designed to be more eye pleasing, and you can
 | `/START [start_path]`     | Folder path to start in.                                                                 |
 | `/TASK [task_name]`       | Task to start after launch.                                                              |
 | `-- [ConEmu extras pars]` | Forwards ALL remaining parameters to ConEmu.                                             |
+
+### Command Line Examples
+
+Depending on the distribution you have, bundled `Windows Terminal`, bundled `ConEmu`, or no emulator.
+
+- Running `.\cmder` launches:
+  - `Windows Terminal` default profile.  Default: `Cmder`
+  - `ConEmu`  default task.  Default: `cmd::Cmder` or `{Cmder}`
+  - Windows default terminal emulator with `cmd` with `Cmder` settings.
+- `.\cmder bash` launches:
+  - `Windows Terminal` profile `Cmder - Bash`.
+  - `ConEmu` task `bash::bash` or `{bash}`.
+  - `No Emulator` uses Windows default terminal emulator with `Git Bash` with `Cmder` settings.
+- `.\cmder cmd` launches:
+  - `Windows Terminal` profile `Cmder`.
+  - `ConEmu`  task `cmd::Cmder` or `{Cmder}`.
+  - `No Emulator` uses Windows default terminal emulator with `Cmd.exe` with `Cmder` settings.
+- `.\cmder powershell` launches:
+  - `Windows Terminal` profile `Cmder - PowerShell`.
+  - `ConEmu`  task `PowerShell::PowerShell` or `{PowerShell}`.
+  - `No Emulator` uses Windows default terminal emulator with `PowerShell` and `Cmder` setings.
+
+Use `/TASK "Profile Name"` to select a custom profile without translating its name.
 
 ## Context Menu Integration
 
@@ -78,6 +103,11 @@ So you've experimented with Cmder a little and want to give it a shot in a more 
    _If you get an "Access Denied" message, make sure you are executing the command in an **Administrator** prompt._
 
 In a file explorer window right click in or on a directory to see "Cmder Here" in the context menu.
+
+To keep a specific bundled terminal in the context menu, register it explicitly,
+for example `.\cmder.exe conemu /REGISTER USER` or
+`.\cmder.exe windows-terminal /REGISTER USER`. Without a terminal selector,
+the menu command uses automatic terminal detection when launched.
 
 ## Keyboard shortcuts
 
@@ -268,6 +298,12 @@ Note: These are loaded in this order by `$ENV:CMDER_ROOT\vendor\user_profile.ps1
 To start the vendored SSH agent simply call `start-ssh-agent`, which is in the `vendor/git-for-windows/cmd` folder.
 
 If you want to run SSH agent on startup, include the line `@call "%GIT_INSTALL_ROOT%/cmd/start-ssh-agent.cmd"` in `%CMDER_ROOT%/config/user_profile.cmd` (usually just uncomment it).
+
+### Cmder installation selection
+
+The EXE launcher derives `CMDER_ROOT` from its executable directory. The command-script launchers derive it from their own installation paths. Before launching a terminal or shell, they put that root first on the inherited PATH and remove duplicate selected-root entries and entries matching the inherited `CMDER_ROOT`. Other PATH entries retain their order.
+
+Shell initialization does not add the root directory itself. It still configures Git and prepends Cmder/user bin directories normally, so the root need not remain the first entry after shell initialization. Existing user-owned cached startup files are not rewritten; regenerate a cache manually if it still appends the root.
 
 ### Vendored Git
 
