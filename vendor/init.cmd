@@ -335,6 +335,8 @@ if exist "%GIT_INSTALL_ROOT%\cmd\git.exe" (
 )
 %print_debug% init.cmd "END - git.exe(prepend): Env Var - PATH=%path%"
 
+if "%nix_tools%" == "0" goto :SET_ENV
+
 :: Add the unix commands at the end to not shadow windows commands like `more` and `find`
 if %nix_tools% equ 1 (
     %print_verbose% "Preferring Windows commands"

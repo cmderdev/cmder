@@ -74,6 +74,8 @@ goto :SKIP_CLINK
     set "path=%GIT_INSTALL_ROOT%\cmd;%path%"
   )
 
+  if "%nix_tools%" == "0" goto :GIT_TOOLS_CONFIGURED
+
   :: Add the unix commands at the end to not shadow windows commands like `more` and `find`
   set path_position_nix_tools=append
   if %nix_tools% equ 2 (
@@ -98,6 +100,7 @@ goto :SKIP_CLINK
   %lib_path% add_path_with_position "%git_mingw_bin%" "%path_position_nix_tools%"
   %lib_path% add_path_with_position "%GIT_INSTALL_ROOT%\usr\bin" "%path_position_nix_tools%"
 
+:GIT_TOOLS_CONFIGURED
   set "path=%CMDER_ROOT%\vendor\bin;%path%"
 
 :USER_CONFIG_START

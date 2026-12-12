@@ -13,6 +13,7 @@ The scripts share a small library of helper functions located in `utils.ps1`.
 - **pack.ps1**: Packages the built distribution into the distributable archives declared in `package-profiles.json`. Output is grouped by terminal profile under `build/<profile>/`.
 - **package-profiles.json**: Central configuration for the terminal profiles, output folders, included vendors, and package variants used by `build.ps1`, `pack.ps1`, and the CI workflow.
 - **update.ps1**: Updates what will be bundled by `build.ps1`.
+- **test-nix-tools.ps1**: Tests initial and generated cmd startup in isolated temporary installations, checking `nix_tools` environment settings, command-line overrides, and PATH ordering for modes 0, 1, and 2. CI runs it under Windows PowerShell 5.1.
 
 **Shared helpers**
 - **utils.ps1**: A shared library of helper functions used by the other scripts. Common utilities include:

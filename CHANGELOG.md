@@ -1,14 +1,13 @@
 # Change Log
 
-## Unreleased
+## [2.0.0-rc.2](https://github.com/cmderdev/cmder/releases/tag/v2.0.0-rc.2) (2026-12-12)
 
 ### Fixes
 
+- Fix the rc.1 regression where `/nix_tools 0` (or `nix_tools=0`) still added Git's native and Unix tool directories to `PATH`. Keep Git itself available and preserve modes 1 and 2 in both initial startup and newly generated `user_init.cmd` files. Existing user-owned startup files are not overwritten. See [cmderdev/cmder#2214](https://github.com/cmderdev/cmder/issues/2214).
 - Support Git for Windows' `ucrt64` directory in fresh and cached command startup, PowerShell Git discovery, and Git Bash, while retaining older `mingw64` and `mingw32` layouts. This prepares the Git security update in [#3093](https://github.com/cmderdev/cmder/pull/3093).
 - Show vendor build badges for the requested release ref, with a verified check-runs fallback when the README badge is unavailable. Fix missing README fallback and Azure build-link matching from [#3103](https://github.com/cmderdev/cmder/pull/3103), and link truncated release notes to their full text.
-
 - Pass build-tool arguments directly instead of evaluating command strings, keep archive paths literal, preserve failed downloads for diagnosis, and reject unsafe vendor directory names before vendor changes. Completes the remaining script hygiene work in [#3118](https://github.com/cmderdev/cmder/issues/3118).
-
 
 ## [2.0.0-rc.1](https://github.com/cmderdev/cmder/releases/tag/v2.0.0-rc.1) (2026-11-10)
 
