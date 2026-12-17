@@ -2,6 +2,10 @@
 
 ## [2.0.0-rc.2](https://github.com/cmderdev/cmder/releases/tag/v2.0.0-rc.2) (2026-12-12)
 
+### Adds
+
+- Experimentally bundle the reconciled Sim-md ConEmu build in ConEmu packages. Fresh profiles start the Cmder CMD shell through ConPTY and use palette-tinted Acrylic where Windows supports it. The classic task remains available and existing startup selections are preserved. See [discussion #3145](https://github.com/orgs/cmderdev/discussions/3145).
+
 ### Fixes
 
 - Fix the rc.1 regression where `/nix_tools 0` (or `nix_tools=0`) still added Git's native and Unix tool directories to `PATH`. Keep Git itself available and preserve modes 1 and 2 in both initial startup and newly generated `user_init.cmd` files. Existing user-owned startup files are not overwritten. See [cmderdev/cmder#2214](https://github.com/cmderdev/cmder/issues/2214).
