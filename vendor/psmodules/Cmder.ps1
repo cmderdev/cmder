@@ -36,7 +36,8 @@ function Get-GitShimPath {
     if (Test-Path $shimFile) {
         $shimContent = Get-Content $shimFile -Raw
         if ($shimContent -match '^\s*path\s*=\s*(.+)\s*$') {
-            $GitPath = $Matches[1].Trim().Replace('\git.exe', '')
+            # Scoop writes the path in double quotes, older versions wrote it without them
+            $GitPath = $Matches[1].Trim().Trim('"').Replace('\git.exe', '')
         }
     }
 
