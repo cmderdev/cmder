@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Fixes
+
+- Read the quoted path in Scoop's `git.shim`, so PowerShell finds a Git installed with Scoop instead of reporting that a drive with the name `"C` does not exist at startup. Fixes [#3156](https://github.com/cmderdev/cmder/issues/3156).
+
 ## [2.0.0-rc.2](https://github.com/cmderdev/cmder/releases/tag/v2.0.0-rc.2) (2026-12-12)
 
 ### Fixes

@@ -10,7 +10,7 @@ $parseErrors = $null
 $modulePath = Join-Path $repoRoot 'vendor\psmodules\Cmder.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($modulePath, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw $parseErrors[0].Message }
-foreach ($name in @('Get-GitRoot', 'Get-GitNativeBin', 'Set-GitPath')) {
+foreach ($name in @('Get-GitShimPath', 'Get-GitRoot', 'Get-GitNativeBin', 'Set-GitPath')) {
     $definition = $ast.Find({
         $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $args[0].Name -eq $name
     }, $true)
@@ -120,6 +120,16 @@ try {
             $expectedBash = if ($architecture.Native) { (& $cygpath -u $architecture.Native) + ':/layout-test-base' } else { '/layout-test-base' }
             Assert-Equal $actual $expectedBash "$($case.Name) Bash native bin ($($architecture.Name)) and no empty PATH entry"
         }
+    }
+
+    # Scoop puts git.exe in its shims directory; git.shim next to it names the real one.
+    $shimRoot = Join-Path $fixtureRoot 'shims'
+    $shimTarget = Join-Path $fixtureRoot 'scoop\apps\git\current\cmd'
+    $null = New-Item -ItemType Directory -Path $shimRoot
+    Assert-Equal (Get-GitShimPath -GitPath $shimRoot) $shimRoot 'Directory without a shim file remains unchanged'
+    foreach ($quote in @('"', '')) {
+        [IO.File]::WriteAllText((Join-Path $shimRoot 'git.shim'), "path = $quote$shimTarget\git.exe$quote`r`n")
+        Assert-Equal (Get-GitShimPath -GitPath $shimRoot) $shimTarget "Shim path written as $quote...$quote"
     }
 
     $newRoot = Join-Path $fixtureRoot 'UCRT64 only'
